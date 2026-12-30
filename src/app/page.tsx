@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Cube from "@/components/Cube";
 import Slot from "@/components/Slot";
+import { SOCIALS } from "@/content/social";
 import { AFFILIATES, ANNOUNCEMENT, ITEMS, MUSIC_TILES, SHOUTOUTS, VIDEO_TILES } from "@/content/placeholder";
 
 function Tiles({ tiles }: { tiles: { id: string; title: string; meta: string; locked: boolean }[] }) {
@@ -115,9 +116,11 @@ export default function HomePage() {
             <span className="placeholder-note">Static thumbnails that link out. No live feeds.</span>
           </div>
           <div className="social-strip">
-            <a href="#">TIKTOK</a>
-            <a href="#">INSTAGRAM</a>
-            <a href="#">YOUTUBE</a>
+            {SOCIALS.map((s) => (
+              <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} ${s.handle} (opens in a new tab)`}>
+                {s.name.toUpperCase()}
+              </a>
+            ))}
           </div>
         </section>
       </div>
