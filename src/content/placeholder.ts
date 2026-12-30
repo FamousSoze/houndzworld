@@ -30,7 +30,8 @@ export const ITEMS: Item[] = [
   { id: "p8", name: "PLACEHOLDER BEANIE", brand: "ONLYROUGH", drop: "DROP 02", price: 22, state: "soldout", archive: true },
 ];
 
-export const ANNOUNCEMENT = "PLACEHOLDER ANNOUNCEMENT: news, a drop date or an event goes here.";
+// Leave empty to hide the announcement bar. Add a line (a drop date, news, an event) to show it.
+export const ANNOUNCEMENT = "";
 
 export const MUSIC_TILES = [
   { id: "m1", title: "PLACEHOLDER RELEASE", meta: "ARTIST NAME", locked: false },

@@ -2,6 +2,8 @@ import Link from "next/link";
 import Cube from "@/components/Cube";
 import Slot from "@/components/Slot";
 import { SOCIALS } from "@/content/social";
+import { getProducts, shopifyConfigured, type ShopProduct } from "@/lib/shopify";
+import { toItem } from "@/lib/items";
 import { AFFILIATES, ANNOUNCEMENT, ITEMS, MUSIC_TILES, SHOUTOUTS, VIDEO_TILES } from "@/content/placeholder";
 
 function Tiles({ tiles }: { tiles: { id: string; title: string; meta: string; locked: boolean }[] }) {
@@ -18,33 +20,70 @@ function Tiles({ tiles }: { tiles: { id: string; title: string; meta: string; lo
   );
 }
 
-export default function HomePage() {
+export const revalidate = 60;
+
+export default async function HomePage() {
+  // Live products when the shop is connected, placeholders otherwise.
+  let products: ShopProduct[] = [];
+  if (shopifyConfigured()) {
+    try { products = await getProducts(); } catch (e) { console.error("home load failed", e instanceof Error ? e.message : e); }
+  }
+  const live = products.length > 0;
+  const liveItems = products.map(toItem).filter((i) => !i.archive);
+  const featured = live ? products[0] : null;
+  const featuredItem = featured ? toItem(featured) : null;
+  const gridItems = live ? liveItems.slice(0, 4) : [ITEMS[0], ITEMS[1], ITEMS[4], ITEMS[5]];
+
   const reservable = ITEMS.find((i) => i.state === "reservable")!;
   const pct = Math.round(((reservable.reserved ?? 0) / (reservable.target ?? 1)) * 100);
 
   return (
     <>
-      <div className="announce">
-        <div className="wrap"><p>{ANNOUNCEMENT}</p></div>
-      </div>
+      {ANNOUNCEMENT ? (
+        <div className="announce">
+          <div className="wrap"><p>{ANNOUNCEMENT}</p></div>
+        </div>
+      ) : null}
 
       <div className="wrap">
         {/* Hero slot: one slot you control. Shows a drop, a release or an event. */}
         <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <span className="eyebrow">NEXT DROP · LOCKED</span>
-            <h1 id="hero-title" className="display">DROP 04</h1>
-            <p>Placeholder hero. This slot switches between a clothing drop, a music release or an event without any code changes.</p>
-            <div className="meter" aria-label={`${reservable.reserved} of ${reservable.target} reserved`}>
-              <div className="meter-top"><span>{reservable.reserved} / {reservable.target} RESERVED</span><span>{reservable.release}</span></div>
-              <div className="meter-bar"><div className="meter-fill" style={{ width: `${pct}%` }} /></div>
-            </div>
-            <div className="hero-actions">
-              <Link href="/shop" className="btn btn-primary">View drop</Link>
-              <Link href="/music" className="btn btn-secondary">Listen</Link>
-            </div>
-          </div>
-          <div className="hero-visual"><Cube size="big" /></div>
+          {featured && featuredItem ? (
+            <>
+              <div className="hero-copy">
+                <span className="eyebrow">{featuredItem.state === "new" ? "NEW IN" : "FEATURED"} · {featuredItem.brand}</span>
+                <h1 id="hero-title" className="display" style={{ fontSize: "clamp(26px, 4.6vw, 52px)", lineHeight: 1.08 }}>{featured.title}</h1>
+                <p>£{featured.price.toFixed(2)} · Available now. UK delivery, secure checkout on Shopify.</p>
+                <div className="hero-actions">
+                  <Link href={`/shop/${featured.handle}`} className="btn btn-primary">Shop now</Link>
+                  <Link href="/shop" className="btn btn-secondary">All items</Link>
+                </div>
+              </div>
+              <div className="hero-visual">
+                {featured.images[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="hero-photo" src={`${featured.images[0].url}${featured.images[0].url.includes("?") ? "&" : "?"}width=900`} alt={featured.images[0].alt} fetchPriority="high" />
+                ) : <Cube size="big" />}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="hero-copy">
+                <span className="eyebrow">NEXT DROP · LOCKED</span>
+                <h1 id="hero-title" className="display">DROP 04</h1>
+                <p>Placeholder hero. This slot switches between a clothing drop, a music release or an event without any code changes.</p>
+                <div className="meter" aria-label={`${reservable.reserved} of ${reservable.target} reserved`}>
+                  <div className="meter-top"><span>{reservable.reserved} / {reservable.target} RESERVED</span><span>{reservable.release}</span></div>
+                  <div className="meter-bar"><div className="meter-fill" style={{ width: `${pct}%` }} /></div>
+                </div>
+                <div className="hero-actions">
+                  <Link href="/shop" className="btn btn-primary">View drop</Link>
+                  <Link href="/music" className="btn btn-secondary">Listen</Link>
+                </div>
+              </div>
+              <div className="hero-visual"><Cube size="big" /></div>
+            </>
+          )}
         </section>
 
         <section className="row" aria-labelledby="new-title">
@@ -53,7 +92,7 @@ export default function HomePage() {
             <Link href="/shop">ALL ITEMS →</Link>
           </div>
           <div className="slots">
-            {[ITEMS[0], ITEMS[1], ITEMS[4], ITEMS[5]].map((i) => <Slot key={i.id} item={i} />)}
+            {gridItems.map((i) => <Slot key={i.id} item={i} />)}
           </div>
         </section>
 
