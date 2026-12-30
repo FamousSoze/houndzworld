@@ -14,6 +14,9 @@ export type Item = {
   target?: number;
   release?: string;
   archive?: boolean;
+  /** Live products link to their page and show a photo. */
+  href?: string;
+  image?: string;
 };
 
 export const ITEMS: Item[] = [

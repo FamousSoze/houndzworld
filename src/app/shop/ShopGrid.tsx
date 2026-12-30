@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import Slot from "@/components/Slot";
-import { ITEMS } from "@/content/placeholder";
+import type { Item } from "@/content/placeholder";
 
 const FILTERS = ["ALL", "ONLYROUGH", "HOUNDZWORLD", "NEW", "LOCKED", "ARCHIVE"] as const;
 type Filter = (typeof FILTERS)[number];
 
-export default function ShopGrid() {
+export default function ShopGrid({ items }: { items: Item[] }) {
   const [filter, setFilter] = useState<Filter>("ALL");
 
-  const shown = ITEMS.filter((i) => {
+  const shown = items.filter((i) => {
     const locked = i.state === "locked" || i.state === "reservable";
     switch (filter) {
       case "ONLYROUGH": return i.brand === "ONLYROUGH" && !i.archive;

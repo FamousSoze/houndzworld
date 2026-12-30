@@ -4,6 +4,7 @@ import NebulaBackground from "@/components/NebulaBackground";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import PromptBar from "@/components/PromptBar";
+import CartProvider from "@/components/CartProvider";
 
 export const metadata: Metadata = {
   title: "HOUNDZWORLD | ONLYROUGH presents",
@@ -34,8 +35,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <NebulaBackground />
         <div className="vignette" aria-hidden="true" />
         <div className="grain" aria-hidden="true" />
-        <SiteHeader />
-        <main id="main">{children}</main>
+        <CartProvider>
+          <SiteHeader />
+          <main id="main">{children}</main>
+        </CartProvider>
         <SiteFooter />
         <PromptBar />
       </body>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import MainMenu from "./MainMenu";
 import SimpleViewToggle from "./SimpleViewToggle";
+import BasketButton from "./BasketButton";
 
 export default function SiteHeader() {
   return (
@@ -17,10 +18,7 @@ export default function SiteHeader() {
         </div>
         <div className="utility">
           <SimpleViewToggle />
-          <button type="button" className="chip" disabled title="Basket arrives with the shop in Phase 2">
-            <span className="only-desktop">BASKET 0</span>
-            <span className="only-phone">BAG 0</span>
-          </button>
+          <BasketButton />
         </div>
       </div>
       <MainMenu />

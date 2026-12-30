@@ -1,4 +1,5 @@
 import type { Item } from "@/content/placeholder";
+import Link from "next/link";
 import Cube from "./Cube";
 
 const money = (n: number) => `£${n}`;
@@ -30,15 +31,20 @@ export default function Slot({ item, tone = "red" }: { item: Item; tone?: "red" 
     : item.state === "new" ? "NEW IN" : "IN STOCK";
 
   return (
-    <a href="#" className={cls} aria-label={`${item.name}, ${item.brand}, ${item.drop}, ${stockLine}${item.price ? `, ${money(item.price)}` : ""}`}>
+    <Link href={item.href ?? "#"} className={cls} aria-label={`${item.name}, ${item.brand}, ${item.drop ? item.drop + ", " : ""}${stockLine}${item.price ? `, ${money(item.price)}` : ""}`}>
       {tag}
       <div className="slot-stage">
-        <Cube tone={locked ? "silhouette" : tone} size="normal" still={item.state === "soldout"} />
+        {item.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="slot-img" src={`${item.image}${item.image.includes("?") ? "&" : "?"}width=700`} alt="" loading="lazy" />
+        ) : (
+          <Cube tone={locked ? "silhouette" : tone} size="normal" still={item.state === "soldout"} />
+        )}
       </div>
       <div className="slot-label">
         <div className="slot-name">{item.name}</div>
         <div className="slot-meta">
-          <span>{item.drop} · {item.brand}</span>
+          <span>{item.drop ? `${item.drop} · ` : ""}{item.brand}</span>
           <span className="slot-price">{item.price ? money(item.price) : "TBC"}</span>
         </div>
         <div className="slot-meta"><span>{stockLine}</span></div>
@@ -49,6 +55,6 @@ export default function Slot({ item, tone = "red" }: { item: Item; tone?: "red" 
           </div>
         ) : null}
       </div>
-    </a>
+    </Link>
   );
 }
